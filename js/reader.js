@@ -1246,6 +1246,11 @@
 
       hookControls();
 
+      // Record a successful opening only after the EPUB has rendered.
+      window.ReadShelfHistory?.recordOpen(book.id).catch(error => {
+        console.warn('Reading history could not be saved:', error);
+      });
+
       for (
         const hl of
         state.highlights

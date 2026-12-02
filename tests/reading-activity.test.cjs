@@ -1,0 +1,16 @@
+const test=require('node:test'), assert=require('node:assert/strict');
+const {assess,safeGoogleUrl}=require('../js/access-policy.js');
+const {rank}=require('../js/recommendation-rules.js');
+const google={accessChecked:true,webReaderLink:'https://books.google.com/books?id=example',embeddable:true,publicDomain:true,accessCountry:'US'};
+test('Google full view requires ALL_PAGES and an acceptable link',()=>{const a=assess({...google,viewability:'ALL_PAGES'});assert.equal(a.full,true);assert.equal(a.preview,false);assert.equal(a.country,'US');assert.equal(a.embeddable,true);});
+test('PARTIAL is preview only, even if embeddable or public domain',()=>{const a=assess({...google,viewability:'PARTIAL'});assert.equal(a.full,false);assert.equal(a.preview,true);});
+for(const viewability of ['NO_PAGES','UNKNOWN',undefined])test(`Google ${viewability}: never advertise a reading link`,()=>{const a=assess({...google,viewability});assert.equal(a.full,false);assert.equal(a.preview,false);assert.equal(a.link,'');});
+test('stale shelf snapshot cannot advertise access',()=>{assert.equal(assess({...google,accessChecked:false,viewability:'ALL_PAGES'}).link,'');});
+test('invalid or missing URLs fail closed; valid preview fallback works',()=>{for(const u of ['', 'javascript:alert(1)','https://books.google.com.evil.example','https://user@books.google.com/books','https://evil.test','/books'])assert.equal(safeGoogleUrl(u),'');assert.equal(assess({...google,viewability:'ALL_PAGES',webReaderLink:'',previewLink:''}).full,false);assert.equal(assess({...google,viewability:'PARTIAL',webReaderLink:'',previewLink:'http://books.google.com/books?id=x'}).preview,true);});
+test('public domain and embedding flags alone are not permission',()=>{assert.equal(assess({accessChecked:true,embeddable:true,publicDomain:true}).link,'');});
+const book=(id,genre)=>({id,genre,title:id,availableOnReadShelf:true,epubPath:`assets/ebooks/${id}.epub`});
+const catalog=[book('read','Mystery'),book('m1','Mystery'),book('m2','Mystery'),book('m3','Mystery'),book('r1','Romance'),book('s1','Science Fiction'),book('readshelf-demo','Mystery'),{id:'external',genre:'Mystery',title:'external'}];
+test('three matching titles, excludes read and demo/external entries',()=>{const out=rank(catalog,{favoriteGenres:['Mystery'],history:[{bookId:'read'}]});assert.deepEqual(out.slice(0,3).map(x=>x.book.id),['m1','m2','m3']);assert.equal(out[0].score,8);assert.ok(!out.some(x=>['read','readshelf-demo','external'].includes(x.book.id)));});
+test('reading activity, progress and shelf are inputs; duplicate openings do not boost weight',()=>{const out=rank(catalog,{history:[{bookId:'read'},{bookId:'read'}],progress:{read:20},shelf:['m1']});assert.equal(out[0].book.id,'m2');assert.equal(out[0].score,4);assert.ok(!out.some(x=>x.book.id==='m1'));});
+test('no signal yields transparent non-personalized suggestions',()=>{assert.ok(rank(catalog).every(x=>x.score===0&&x.reason==='Explore a classic'));});
+test('sci-fi normalization',()=>{assert.equal(rank(catalog,{favoriteGenres:['Sci-Fi']})[0].book.id,'s1');});

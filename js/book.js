@@ -9,6 +9,7 @@
   }
 
   function safeUrl(value) {
+    if (!String(value || "").trim()) return "";
     try {
       const url = new URL(String(value || ""), location.origin);
       return ["http:", "https:"].includes(url.protocol) ? url.href : "";
@@ -33,19 +34,14 @@
 
     let book = findBook(id);
 
-    if (
-      !book &&
-      id.startsWith("google:") &&
-      window.ReadShelfGoogleBooks
-    ) {
+    if (id.startsWith("google:") || window.ReadShelfAccess.isGoogle(book)) {
       try {
-        book = await window.ReadShelfGoogleBooks.getVolume(
-          id.slice("google:".length)
-        );
-
+        const volumeId = book?.googleVolumeId || id.slice("google:".length);
+        book = await window.ReadShelfGoogleBooks.getVolume(volumeId);
         registerBooks([book]);
       } catch (error) {
-        console.error(error);
+        console.warn("Google Books access refresh failed", error);
+        if (book) { book = {...book, accessChecked:false, viewability:"UNKNOWN", webReaderLink:"", previewLink:""}; registerBooks([book]); }
       }
     }
 
@@ -60,19 +56,9 @@
       book.source === "google" ||
       id.startsWith("google:");
 
-    const canRead =
-      book.viewability === "ALL_PAGES";
-
-    const canPreview =
-      book.viewability === "PARTIAL";
-
-    const readerUrl =
-      canRead || canPreview
-        ? safeUrl(
-            book.webReaderLink ||
-            book.previewLink
-          )
-        : "";
+    const googleAccess = window.ReadShelfAccess.assess(book);
+    const canRead = googleAccess.full;
+    const readerUrl = googleAccess.link;
 
     const actionLabel =
       percent > 0

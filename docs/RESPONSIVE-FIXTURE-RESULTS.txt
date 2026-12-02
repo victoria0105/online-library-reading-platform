@@ -1,0 +1,32 @@
+OFFLINE FIXTURE ONLY — archived ReadShelf HTML/CSS, sample content, new CSS; no live API or account.
+375x667 index: PASS
+375x667 browse: PASS
+375x667 book: PASS
+375x667 profile: PASS
+375x667 shelf: PASS
+375x667 reader: PASS
+390x844 index: PASS
+390x844 browse: PASS
+390x844 book: PASS
+390x844 profile: PASS
+390x844 shelf: PASS
+390x844 reader: PASS
+768x1024 index: PASS
+768x1024 browse: PASS
+768x1024 book: PASS
+768x1024 profile: PASS
+768x1024 shelf: PASS
+768x1024 reader: PASS
+820x1180 index: PASS
+820x1180 browse: PASS
+820x1180 book: PASS
+820x1180 profile: PASS
+820x1180 shelf: PASS
+820x1180 reader: PASS
+1024x768 index: PASS
+1024x768 browse: PASS
+1024x768 book: PASS
+1024x768 profile: PASS
+1024x768 shelf: PASS
+1024x768 reader: PASS
+30/30 fixture checks passed; 0 failures.

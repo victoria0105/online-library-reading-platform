@@ -1,79 +1,27 @@
-/* ReadShelf: clean previously saved HTML descriptions and offer honest access alternatives. */
-(function () {
-  "use strict";
-
-  function safeUrl(value) {
-    try {
-      const url = new URL(String(value || ""));
-      return ["https:", "http:"].includes(url.protocol) ? url.href : "";
-    } catch { return ""; }
+/* Google access metadata and actions: never treat embeddability as full access. */
+(function(){
+  'use strict';
+  const detail=document.querySelector('#bookDetail');if(!detail)return;
+  function enhance(){
+    const id=new URLSearchParams(location.search).get('id')||'pride-and-prejudice';
+    const book=window.ReadShelf?.findBook(id), actions=detail.querySelector('.detail-actions');
+    if(!book||!actions||actions.dataset.rsAccessEnhanced)return;
+    actions.dataset.rsAccessEnhanced='1';
+    const description=detail.querySelector('.detail-description');
+    if(description && window.ReadShelfGoogleBooks?.cleanDescription){description.textContent=window.ReadShelfGoogleBooks.cleanDescription(book.description);description.style.whiteSpace='pre-line';}
+    const policy=window.ReadShelfAccess;if(!policy.isGoogle(book))return;
+    const a=policy.assess(book);
+    const title=detail.querySelector('.availability-row strong'), note=detail.querySelector('.availability-row div > span');
+    const heading=a.full?'Full view available on Google Books':a.preview?'Preview available on Google Books':a.state==='NO_PAGES'?'No public reading access':'Reading access not confirmed';
+    if(title)title.textContent=heading;
+    if(note)note.textContent=(a.full?'All pages are reported viewable; reading takes place on Google Books.':a.preview?'Only a limited preview is reported available.':a.state==='NO_PAGES'?'Google Books reports no viewable pages for this edition.':'No verified reading link is available.')+(a.country?` Access region: ${a.country}.`:'')+(a.publicDomain?' Reported public domain in the access region.':'')+(a.embeddable?' Embedded Viewer eligible (not embedded in ReadShelf).':'');
+    const meta=detail.querySelector('.availability-row.muted-row div > span');if(meta)meta.textContent=`Viewability: ${a.state} · Embeddable: ${book.accessChecked===true?(a.embeddable?'Yes':'No'):'Unknown'}`;
+    const primary=actions.querySelector('.detail-read-btn');
+    const link=document.createElement('a');link.className='btn btn-primary detail-read-btn';
+    if(a.link){link.href=a.link;link.target='_blank';link.rel='noopener noreferrer';link.textContent=a.full?'Read on Google Books ↗':'Preview on Google Books ↗';}
+    else{link.href=`browse.html?q=${encodeURIComponent(book.title)}&access=free`;link.textContent='Find a free-to-read edition →';}
+    if(primary)primary.replaceWith(link);else actions.prepend(link);
+    if(a.infoLink){const info=document.createElement('a');info.className='btn btn-secondary google-info-link';info.href=a.infoLink;info.target='_blank';info.rel='noopener noreferrer';info.textContent='View book information ↗';actions.append(info);}
   }
-
-  function currentBook() {
-    const id = new URLSearchParams(location.search).get("id") || "pride-and-prejudice";
-    return window.ReadShelf?.findBook(id);
-  }
-
-  function enhance() {
-    const detail = document.querySelector("#bookDetail");
-    if (!detail || detail.dataset.accessEnhanced === "true") return;
-    const book = currentBook();
-    const description = detail.querySelector(".detail-description");
-    if (!book || !description) return; // Book Details may still be loading asynchronously.
-    detail.dataset.accessEnhanced = "true";
-
-    const clean = window.ReadShelfGoogleBooks?.cleanDescription;
-    if (typeof clean === "function") {
-      description.textContent = clean(book.description || "No description is available.");
-      description.style.whiteSpace = "pre-line";
-    }
-
-    const isGoogle = book.source === "google" || String(book.id || "").startsWith("google:");
-    if (!isGoogle) return;
-
-    const title = detail.querySelector(".availability-row strong");
-    const detailText = detail.querySelector(".availability-row div > span");
-    const actions = detail.querySelector(".detail-actions");
-    if (!actions) return;
-    const canRead = book.viewability === "ALL_PAGES";
-    const canPreview = book.viewability === "PARTIAL";
-    const validReader = canRead || canPreview;
-    const readerLink = validReader ? safeUrl(book.webReaderLink || book.previewLink) : "";
-    const infoLink = safeUrl(book.infoLink);
-    const existingButton = actions.querySelector(".detail-read-btn");
-
-    if (readerLink) {
-      // Existing book.js already creates the correct Google Books Read/Preview link.
-      if (title) title.textContent = canRead ? "Full book available" : "Preview available";
-      if (detailText) detailText.textContent = canRead
-        ? "Open the complete, publicly viewable edition on Google Books."
-        : "Google Books allows a limited preview of this edition.";
-    } else {
-      if (title) title.textContent = "This edition cannot be read here";
-      if (detailText) detailText.textContent = "Reading access depends on the edition, publisher, and your country. Search for a free-to-read edition instead.";
-      if (existingButton) {
-        const link = document.createElement("a");
-        link.className = "btn btn-primary detail-read-btn";
-        link.href = `browse.html?q=${encodeURIComponent(book.title)}&access=free`;
-        link.textContent = "Find a free-to-read edition →";
-        existingButton.replaceWith(link);
-      }
-    }
-    if (infoLink && !actions.querySelector(".google-info-link")) {
-      const link = document.createElement("a");
-      link.className = "btn btn-secondary google-info-link";
-      link.href = infoLink;
-      link.target = "_blank";
-      link.rel = "noopener noreferrer";
-      link.textContent = "View on Google Books ↗";
-      actions.appendChild(link);
-    }
-  }
-
-  const detail = document.querySelector("#bookDetail");
-  if (detail) {
-    const observer = new MutationObserver(() => enhance());
-    observer.observe(detail, { childList: true });
-    enhance();
-  }
+  new MutationObserver(enhance).observe(detail,{childList:true});enhance();
 })();

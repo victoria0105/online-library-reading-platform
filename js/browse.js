@@ -67,7 +67,7 @@
     }
 
     function isReadable(book) {
-      return book.viewability === "ALL_PAGES" && Boolean(book.webReaderLink || book.previewLink);
+      return window.ReadShelfAccess.assess(book).full;
     }
 
     function updateUrl() {

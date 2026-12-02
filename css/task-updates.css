@@ -1,0 +1,38 @@
+/* ReadShelf activity and responsive refinements; loaded after existing styles. */
+[hidden]{display:none!important}
+.rs-history-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));gap:14px}
+.rs-history-item{padding:18px;border:1px solid var(--line);border-radius:14px;background:var(--paper);min-width:0;overflow-wrap:anywhere}
+.rs-history-item a{font-weight:750;color:var(--green);text-decoration:underline;text-underline-offset:3px}
+.rs-history-item p,.rs-history-item small,.rs-reason,.rs-empty{color:var(--muted);font-size:.86rem}
+.rs-history-item p{margin:7px 0}.rs-reason{margin:.5rem 0 0;font-size:.78rem}.rs-empty{grid-column:1/-1}
+.book-card,.book-card-body,.detail-copy,.detail-visual-column,.profile-panel,.profile-hero>div,.profile-form,.reader-reading-column,.ebook-sidebar,.nav-actions{min-width:0}
+.book-card h3,.book-author,.detail-copy h1,.detail-meta-grid dd,.profile-main dd,#profileEmail,.rs-history-item,.availability-row{overflow-wrap:anywhere}
+.book-card-actions{flex-wrap:wrap}.detail-actions .btn{white-space:normal;text-align:center;max-width:100%}
+.profile-main input:not([type=checkbox]),.profile-main textarea,.ebook-select,.ebook-selection-bar textarea{max-width:100%;min-width:0}
+@media(max-width:960px){
+ .nav-shell{gap:10px}.mobile-menu{min-width:44px;min-height:44px}
+ .book-detail{grid-template-columns:minmax(0,1fr);gap:28px;width:100%;max-width:760px}
+ .detail-visual-column{width:min(360px,100%);margin:0 auto}
+ .ebook-layout{grid-template-columns:minmax(0,1fr);gap:22px}.ebook-sidebar{min-width:0;width:100%}
+ .profile-grid{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:640px){
+ .nav-actions .user-chip,.nav-actions [data-signout]{display:none!important}
+ .nav-shell .brand{min-width:0;gap:7px}.nav-actions{gap:6px}
+ .hero-grid,.feature-grid,.book-detail,.profile-grid{grid-template-columns:minmax(0,1fr)}
+ .search-box,.browse-toolbar{min-width:0;grid-template-columns:minmax(0,1fr)}
+ .search-box input,.browse-toolbar .field{min-width:0;width:100%}
+ .book-grid,.shelf-grid,.detail-related-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px}
+ .book-card-actions .btn{padding:0 8px;min-height:44px;font-size:.78rem;white-space:normal;text-align:center}
+ .book-card-actions .icon-btn{min-width:44px;min-height:44px}
+ .detail-copy h1{font-size:clamp(2.2rem,10vw,3.5rem)}
+ .profile-hero{flex-wrap:wrap}.profile-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .reader-header-inner{grid-template-columns:minmax(0,1fr) auto;gap:6px 10px}
+ .reader-back-link{grid-column:1/-1;grid-row:1}.reader-header-title{grid-column:1;grid-row:2}
+ .reader-header-actions{display:flex!important;grid-column:2;grid-row:2}.reader-header-actions .btn{display:inline-flex!important;padding:0 8px;min-height:44px;font-size:.75rem}
+ .reader-header-actions button{min-width:44px;min-height:44px}
+ .ebook-paging{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.ebook-paging .btn{min-height:44px;white-space:normal;text-align:center}
+ .ebook-paging #prevPage{grid-row:1;grid-column:1}.ebook-paging #nextPage{grid-row:1;grid-column:2}.ebook-paging #backToDetails{grid-row:2;grid-column:1/-1;text-align:center}
+ .ebook-sidebar .control-row,.ebook-sidebar .control-row label{min-width:0;flex-wrap:wrap}
+ .ebook-viewer{min-height:300px;height:65vh}.cta-book-stack{max-width:100%}
+}

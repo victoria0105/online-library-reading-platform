@@ -24,6 +24,7 @@
   }
 
   function safeUrl(value) {
+    if (!String(value || "").trim()) return "";
     try {
       const url = new URL(String(value || ""), location.origin);
       return ["http:", "https:"].includes(url.protocol) ? url.href : "";
@@ -79,6 +80,7 @@
     return {
       id: row.bookId || row.id,
       source: row.source || "firestore",
+      accessChecked: false,
       googleVolumeId: row.googleVolumeId || "",
       title: row.titleSnapshot || "Saved book",
       author: row.authorSnapshot || "Unknown author",
@@ -557,22 +559,9 @@
         book.id
       )}`;
 
-    const canRead =
-      book.viewability ===
-      "ALL_PAGES";
-
-    const canPreview =
-      book.viewability ===
-      "PARTIAL";
-
-    const externalReader =
-      canRead ||
-      canPreview
-        ? safeUrl(
-            book.webReaderLink ||
-            book.previewLink
-          )
-        : "";
+    const googleAccess = window.ReadShelfAccess.assess(book);
+    const canRead = googleAccess.full;
+    const externalReader = googleAccess.link;
 
     const primaryAction =
       isGoogleBook
@@ -1107,6 +1096,15 @@
   }
 
   function initGlobalEvents() {
+    const closeMobileMenu = () => {
+      const nav = document.querySelector('.mobile-nav');
+      const button = document.querySelector('[data-menu-toggle]');
+      if (nav?.classList.contains('open')) { nav.classList.remove('open'); button?.setAttribute('aria-expanded', 'false'); return true; }
+      return false;
+    };
+    document.addEventListener('keydown', event => { if (event.key === 'Escape' && closeMobileMenu()) document.querySelector('[data-menu-toggle]')?.focus(); });
+    document.addEventListener('click', event => { if (event.target.closest('.mobile-nav a')) closeMobileMenu(); });
+
     document.addEventListener(
       "click",
       async event => {

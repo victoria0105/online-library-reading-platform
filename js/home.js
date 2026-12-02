@@ -31,12 +31,12 @@
       let books = await google.search("classic literature", {
         filter: "free-ebooks", maxResults: 40, langRestrict: "en"
       });
-      let available = books.filter(book => book.viewability === "ALL_PAGES" && (book.webReaderLink || book.previewLink));
+      let available = books.filter(book => window.ReadShelfAccess.assess(book).full);
       if (available.length < 8) {
         const more = await google.search("subject:fiction", {
           filter: "free-ebooks", maxResults: 40, langRestrict: "en"
         });
-        available = available.concat(more.filter(book => book.viewability === "ALL_PAGES" && (book.webReaderLink || book.previewLink)));
+        available = available.concat(more.filter(book => window.ReadShelfAccess.assess(book).full));
       }
       if (token !== lastRequest) return;
       const seen = new Set();

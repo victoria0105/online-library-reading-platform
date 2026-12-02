@@ -72,6 +72,8 @@
       previewLink: safeHttps(info.previewLink || ""),
       infoLink: safeHttps(info.infoLink || info.canonicalVolumeLink || ""),
       webReaderLink: safeHttps(access.webReaderLink || ""),
+      accessChecked: true,
+      accessCountry: String(access.country || "").toUpperCase(),
       viewability: access.viewability || "UNKNOWN",
       publicDomain: Boolean(access.publicDomain),
       embeddable: Boolean(access.embeddable),

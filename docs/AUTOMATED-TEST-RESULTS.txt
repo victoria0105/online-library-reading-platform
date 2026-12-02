@@ -1,0 +1,86 @@
+TAP version 13
+# Subtest: Google full view requires ALL_PAGES and an acceptable link
+ok 1 - Google full view requires ALL_PAGES and an acceptable link
+  ---
+  duration_ms: 1.308954
+  type: 'test'
+  ...
+# Subtest: PARTIAL is preview only, even if embeddable or public domain
+ok 2 - PARTIAL is preview only, even if embeddable or public domain
+  ---
+  duration_ms: 0.39242
+  type: 'test'
+  ...
+# Subtest: Google NO_PAGES: never advertise a reading link
+ok 3 - Google NO_PAGES: never advertise a reading link
+  ---
+  duration_ms: 0.156672
+  type: 'test'
+  ...
+# Subtest: Google UNKNOWN: never advertise a reading link
+ok 4 - Google UNKNOWN: never advertise a reading link
+  ---
+  duration_ms: 0.167388
+  type: 'test'
+  ...
+# Subtest: Google undefined: never advertise a reading link
+ok 5 - Google undefined: never advertise a reading link
+  ---
+  duration_ms: 0.143502
+  type: 'test'
+  ...
+# Subtest: stale shelf snapshot cannot advertise access
+ok 6 - stale shelf snapshot cannot advertise access
+  ---
+  duration_ms: 0.130964
+  type: 'test'
+  ...
+# Subtest: invalid or missing URLs fail closed; valid preview fallback works
+ok 7 - invalid or missing URLs fail closed; valid preview fallback works
+  ---
+  duration_ms: 0.327254
+  type: 'test'
+  ...
+# Subtest: public domain and embedding flags alone are not permission
+ok 8 - public domain and embedding flags alone are not permission
+  ---
+  duration_ms: 0.303098
+  type: 'test'
+  ...
+# Subtest: three matching titles, excludes read and demo/external entries
+ok 9 - three matching titles, excludes read and demo/external entries
+  ---
+  duration_ms: 9.208238
+  type: 'test'
+  ...
+# Subtest: reading activity, progress and shelf are inputs; duplicate openings do not boost weight
+ok 10 - reading activity, progress and shelf are inputs; duplicate openings do not boost weight
+  ---
+  duration_ms: 0.490064
+  type: 'test'
+  ...
+# Subtest: no signal yields transparent non-personalized suggestions
+ok 11 - no signal yields transparent non-personalized suggestions
+  ---
+  duration_ms: 0.214747
+  type: 'test'
+  ...
+# Subtest: sci-fi normalization
+ok 12 - sci-fi normalization
+  ---
+  duration_ms: 0.134088
+  type: 'test'
+  ...
+1..12
+# tests 12
+# suites 0
+# pass 12
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 79.645706
+
+Current GitHub source anchor inspection: 30/30 matching.
+New JavaScript syntax checks: passed.
+Live Firebase/API/production-browser checks: not performed.
