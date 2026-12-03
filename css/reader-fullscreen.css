@@ -30,3 +30,27 @@
 @media (max-height:440px) {
   .rs-reading-focus .ebook-viewer { height:max(170px, calc(100vh - 177px)); height:max(170px, calc(100dvh - 177px)); }
 }
+
+/* Single-page and open-book controls are available in either reading mode. */
+.rs-page-layout { display:flex; flex-wrap:wrap; align-items:center; gap:5px; min-width:0; max-width:100%; font:600 .78rem/1.25 var(--font-sans); letter-spacing:normal; text-transform:none; }
+.rs-page-layout-options { display:flex; gap:3px; padding:3px; border:1px solid var(--line); border-radius:11px; background:var(--reader-shell); max-width:100%; }
+.rs-page-layout-options button { display:inline-flex; align-items:center; justify-content:center; gap:5px; min-height:32px; padding:5px 9px; border:1px solid transparent; border-radius:8px; background:transparent; color:var(--reader-muted); font:inherit; white-space:nowrap; }
+.rs-page-layout-options button[aria-pressed="true"] { background:var(--reader-surface); border-color:var(--line); color:var(--reader-text); box-shadow:0 1px 4px rgba(0,0,0,.07); }
+.rs-page-layout-options button:disabled { opacity:.5; cursor:not-allowed; }
+.rs-page-layout-options button:focus-visible { outline:2px solid var(--gold); outline-offset:2px; }
+.rs-page-layout-options svg { flex:none; }
+.rs-page-layout-note { font-size:.72rem; color:var(--reader-muted); flex:1 1 100%; }
+.rs-page-layout-note[hidden] { display:none!important; }
+.rs-reading-focus.rs-prefers-spread .reader-header-inner,
+.rs-reading-focus.rs-prefers-spread .ebook-layout { width:min(1240px, calc(100% - 36px)); }
+/* The actual columns are paginated by EPUB.js, not by CSS or duplicate text. */
+.ebook-viewer.rs-two-page-view { position:relative; }
+.ebook-viewer.rs-two-page-view::after { content:""; position:absolute; z-index:2; pointer-events:none; top:0; bottom:0; left:50%; width:1px; background:color-mix(in srgb,var(--reader-text) 9%,transparent); }
+@media(max-width:640px) {
+  .rs-page-layout { order:3; flex:1 1 100%; }
+  .rs-page-layout-options { width:100%; }
+  .rs-page-layout-options button { flex:1; min-width:0; min-height:40px; padding:6px 5px; }
+  .rs-reading-focus.rs-prefers-spread .reader-header-inner,
+  .rs-reading-focus.rs-prefers-spread .ebook-layout { width:calc(100% - 20px); }
+  .rs-reading-focus .ebook-viewer { height:max(210px,calc(100vh - 248px)); height:max(210px,calc(100dvh - 248px)); }
+}
