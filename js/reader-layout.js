@@ -47,6 +47,18 @@
     if (proto.renderTo === capture) proto.renderTo = originalRenderTo;
     const result = originalRenderTo.call(this, element, options);
     rendition = result;
+    // EPUB content has its own stylesheet in each iframe. Prevent imported
+    // hover styles (e.g. red links/passages) from overriding the reading theme.
+    // Register before the first display so new chapters and spread reflows
+    // receive the same fix without modifying the EPUB or saved CFI positions.
+    result.hooks.content.register(contents => {
+      const doc = contents.document;
+      if (!doc?.head || doc.getElementById('rs-stable-reading-hover')) return;
+      const style = doc.createElement('style');
+      style.id = 'rs-stable-reading-hover';
+      style.textContent = 'html body :hover, html body a:hover, html body p:hover, html body span:hover, html body div:hover { color: inherit !important; }';
+      doc.head.appendChild(style);
+    });
     result.on('relocated', location => { if (location?.start?.cfi) lastCfi = location.start.cfi; if (!firstReady) ready(); });
     result.on('displayed', section => { if (section?.href) lastSection = section.href; if (!firstReady) ready(); });
     return result;
