@@ -3,7 +3,7 @@
   'use strict';
   const installed = Array.isArray(window.ReadShelfEbookManifest) ? window.ReadShelfEbookManifest : [];
   function normalize(value) { return String(value || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/&/g,'and').replace(/[^a-z0-9 ]/g,' ').replace(/\b(the|a|an)\b/g,' ').replace(/\s+/g,' ').trim(); }
-  const books = installed.filter(e=>e && /^[a-z0-9-]+$/.test(e.id) && /^assets\/ebooks\/[a-z0-9-]+\.epub$/.test(e.epubPath)).map(e=>({...e,source:'public-domain',availableOnReadShelf:true,sample:[],tags:['Full book',e.genre||'Classic'],initials:(e.title||'Book').split(/\s+/).slice(0,2).map(p=>p[0]).join(''),description:e.description||`Read the complete ${e.title} by ${e.author}, right here on ReadShelf.`,language:e.language||'English',sourcePage:e.sourcePage||'',viewability:'ALL_PAGES',featured:true}));
+  const books = installed.filter(e=>e && /^[a-z0-9-]+$/.test(e.id) && /^assets\/ebooks\/[a-z0-9-]+\.epub$/.test(e.epubPath)).map(e=>({...e,source:'public-domain',availableOnReadShelf:true,sample:[],tags:['Full book','Project Gutenberg',e.genre||'Classic'],initials:(e.title||'Book').split(/\s+/).slice(0,2).map(p=>p[0]).join(''),description:e.description||`Read the complete ${e.title} by ${e.author}, right here on ReadShelf.`,language:e.language||'English',sourcePage:'Project Gutenberg (locally hosted ReadShelf edition)'+(/^https:\/\/www\.gutenberg\.org\/ebooks\/\d+$/.test(e.sourcePage||'')?' — '+e.sourcePage:''),originalSource:'Project Gutenberg',viewability:'ALL_PAGES',featured:true}));
   const remote = new Map(), pending = new Map();
   const KEY='readshelf:gutenberg:metadata:v1', REMOTE=/^gutenberg-([1-9]\d{0,7})$/;
   function remoteId(id){return REMOTE.exec(String(id||''))?.[1]||'';}
