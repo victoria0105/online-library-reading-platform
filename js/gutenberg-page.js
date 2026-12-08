@@ -17,7 +17,7 @@
       }
     }
     if(page==='reader'){await load('js/reader.js');await load('js/reader-fullscreen.js');}
-    else if(page==='details'){await load('js/book.js');await load('js/book-enhancements.js');await load('js/book-reader-buttons.js');}
+    else if(page==='details'){await load('js/book.js');await load('js/book-enhancements.js');await load('js/book-reader-buttons.js?v=20261208-availability');}
   }
   start().catch(e=>{console.error(e);error('Unable to load this page. Please retry.');});
 })();
